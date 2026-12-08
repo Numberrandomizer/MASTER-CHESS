@@ -368,35 +368,34 @@
         <div class="controls">
             <button class="btn btn-primary" onclick="resetGame()">New Game</button>
             <div class="btn-row">
+
 Undo Move
 Flip Board
 
 
 
-// Embedded Standard Staunton SVGs (Zero External Dependencies)
 const PIECE_SVGS = {
-wP: <svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>,
-wR: <svg viewBox="0 0 45 45"><g fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" stroke-linecap="butt"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g></svg>,
-wN: <svg viewBox="0 0 45 45"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#fff"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#fff"/><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" fill="#000"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#000"/></g></svg>,
-wB: <svg viewBox="0 0 45 45"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g></svg>,
-wQ: <svg viewBox="0 0 45 45"><g fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>,
-wK: <svg viewBox="0 0 45 45"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>,
-bP: <svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>,
-bR: <svg viewBox="0 0 45 45"><g fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g></svg>,
-bN: <svg viewBox="0 0 45 45"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#000"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#000"/><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" fill="#fff" stroke="#fff"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#fff" stroke="#fff"/><path d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z" fill="#fff" stroke="none"/></g></svg>,
-bB: <svg viewBox="0 0 45 45"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g></svg>,
-bQ: <svg viewBox="0 0 45 45"><g fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#fff"/></g></svg>,
-bK: <svg viewBox="0 0 45 45"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#000" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#000"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g></svg>
+wP: '',
+wR: '',
+wN: '',
+wB: '',
+wQ: '',
+wK: '',
+bP: '',
+bR: '',
+bN: '',
+bB: '',
+bQ: '',
+bK: ''
 };
-// Self-contained Chess Rules & AI Engine
 const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
-let board = [];
+let board = new Array();
 let turn = 'w';
 let selected = null;
-let validMoves = [];
-let moveHistory = [];
-let stateStack = [];
+let validMoves = new Array();
+let moveHistory = new Array();
+let stateStack = new Array();
 let lastMove = null;
 let isFlipped = false;
 let gameOver = false;
@@ -416,9 +415,9 @@ board = [
 ];
 turn = 'w';
 selected = null;
-validMoves = [];
-moveHistory = [];
-stateStack = [];
+validMoves = new Array();
+moveHistory = new Array();
+stateStack = new Array();
 lastMove = null;
 gameOver = false;
 castlingRights = { wK: true, wQ: true, bK: true, bQ: true };
@@ -434,11 +433,11 @@ return r >= 0 && r < 8 && c >= 0 && c < 8;
 }
 function getPseudoMoves(b, r, c, castle, ep) {
 const piece = b[r][c];
-if (!piece) return [];
-const color = piece[0];
-const type = piece[1];
+if (!piece) return new Array();
+const color = piece.charAt(0);
+const type = piece.charAt(1);
 const enemy = color === 'w' ? 'b' : 'w';
-const moves = [];
+const moves = new Array();
 const addMove = (tr, tc, special = null) => {
 moves.push({ fr: r, fc: c, tr, tc, piece, captured: b[tr][tc], special });
 };
@@ -455,7 +454,7 @@ addMove(r + 2 * dir, c, 'double');
 for (let dc of [-1, 1]) {
 const nr = r + dir, nc = c + dc;
 if (inBounds(nr, nc)) {
-if (b[nr][nc] && b[nr][nc][0] === enemy) {
+if (b[nr][nc] && b[nr][nc].charAt(0) === enemy) {
 addMove(nr, nc, nr === promoRow ? 'promo' : null);
 } else if (ep && ep.r === nr && ep.c === nc) {
 moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece, captured: b[r][nc], special: 'ep' });
@@ -466,12 +465,12 @@ moves.push({ fr: r, fc: c, tr: nr, tc: nc, piece, captured: b[r][nc], special: '
 const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
 for (let [dr, dc] of jumps) {
 const nr = r + dr, nc = c + dc;
-if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) {
+if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc].charAt(0) === enemy)) {
 addMove(nr, nc);
 }
 }
 } else if (type === 'B' || type === 'R' || type === 'Q') {
-const dirs = [];
+const dirs = new Array();
 if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
 if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
 for (let [dr, dc] of dirs) {
@@ -480,7 +479,7 @@ while (inBounds(nr, nc)) {
 if (!b[nr][nc]) {
 addMove(nr, nc);
 } else {
-if (b[nr][nc][0] === enemy) addMove(nr, nc);
+if (b[nr][nc].charAt(0) === enemy) addMove(nr, nc);
 break;
 }
 nr += dr;
@@ -492,7 +491,7 @@ for (let dr = -1; dr <= 1; dr++) {
 for (let dc = -1; dc <= 1; dc++) {
 if (dr === 0 && dc === 0) continue;
 const nr = r + dr, nc = c + dc;
-if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) {
+if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc].charAt(0) === enemy)) {
 addMove(nr, nc);
 }
 }
@@ -514,7 +513,7 @@ let nep = null;
 nb[move.tr][move.tc] = move.piece;
 nb[move.fr][move.fc] = null;
 if (move.special === 'promo') {
-nb[move.tr][move.tc] = move.piece[0] + 'Q';
+nb[move.tr][move.tc] = move.piece.charAt(0) + 'Q';
 } else if (move.special === 'ep') {
 nb[move.fr][move.tc] = null;
 } else if (move.special === 'double') {
@@ -545,7 +544,7 @@ const enemy = color === 'w' ? 'b' : 'w';
 const dummyCastle = { wK: false, wQ: false, bK: false, bQ: false };
 for (let r = 0; r < 8; r++) {
 for (let c = 0; c < 8; c++) {
-if (b[r][c] && b[r][c][0] === enemy) {
+if (b[r][c] && b[r][c].charAt(0) === enemy) {
 const attacks = getPseudoMoves(b, r, c, dummyCastle, null);
 if (attacks.some(m => m.tr === kr && m.tc === kc)) return true;
 }
@@ -554,10 +553,10 @@ if (attacks.some(m => m.tr === kr && m.tc === kc)) return true;
 return false;
 }
 function getLegalMovesForColor(b, color, castle, ep) {
-const legal = [];
+const legal = new Array();
 for (let r = 0; r < 8; r++) {
 for (let c = 0; c < 8; c++) {
-if (b[r][c] && b[r][c][0] === color) {
+if (b[r][c] && b[r][c].charAt(0) === color) {
 const pseudo = getPseudoMoves(b, r, c, castle, ep);
 for (let m of pseudo) {
 if (m.special === 'castleK' || m.special === 'castleQ') {
@@ -579,7 +578,7 @@ return legal;
 function formatNotation(move, nextBoard, nextColor, nextCastle, nextEp) {
 if (move.special === 'castleK') return 'O-O';
 if (move.special === 'castleQ') return 'O-O-O';
-const pType = move.piece[1];
+const pType = move.piece.charAt(1);
 const prefix = pType === 'P' ? (move.captured ? files[move.fc] : '') : pType;
 const cap = move.captured ? 'x' : '';
 const dest = files[move.tc] + ranks[move.tr];
@@ -608,20 +607,18 @@ turn = nextTurn;
 lastMove = move;
 moveHistory.push(notation);
 selected = null;
-validMoves = [];
+validMoves = new Array();
 }
-// Minimax AI Evaluation
 function evaluateBoard(b) {
 let score = 0;
 for (let r = 0; r < 8; r++) {
 for (let c = 0; c < 8; c++) {
 const p = b[r][c];
 if (!p) continue;
-let val = pieceValues[p[1]];
-// Subtle center control bonus
+let val = pieceValues[p.charAt(1)];
 const centerDist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
 val += (7 - centerDist) * 4;
-score += p[0] === 'b' ? val : -val;
+score += p.charAt(0) === 'b' ? val : -val;
 }
 }
 return score;
@@ -636,7 +633,6 @@ return isMaximizing ? -99999 - depth : 99999 + depth;
 return 0;
 }
 if (depth === 0) return evaluateBoard(b);
-// Order captures first for faster alpha-beta pruning
 moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
 if (isMaximizing) {
 let maxEval = -Infinity;
@@ -665,10 +661,9 @@ if (gameOver || turn !== 'b') return;
 const depth = parseInt(document.getElementById('ai-depth').value);
 const moves = getLegalMovesForColor(board, 'b', castlingRights, enPassantTarget);
 if (moves.length === 0) return;
-let bestMove = moves[0];
-let bestScore = -Infinity;
-// Shuffle slightly so bot varies openings
 moves.sort(() => Math.random() - 0.5);
+let bestMove = moves.at(0);
+let bestScore = -Infinity;
 for (let m of moves) {
 const next = applyMoveToState(board, m, castlingRights);
 const score = minimax(next.board, depth - 1, -Infinity, Infinity, false, next.castle, next.ep);
@@ -693,10 +688,10 @@ setTimeout(makeAIMove, 250);
 }
 return;
 }
-if (board[r][c] && board[r][c][0] === 'w') {
+if (board[r][c] && board[r][c].charAt(0) === 'w') {
 if (selected && selected.r === r && selected.c === c) {
 selected = null;
-validMoves = [];
+validMoves = new Array();
 } else {
 selected = { r, c };
 const allLegal = getLegalMovesForColor(board, 'w', castlingRights, enPassantTarget);
@@ -704,7 +699,7 @@ validMoves = allLegal.filter(m => m.fr === r && m.fc === c);
 }
 } else {
 selected = null;
-validMoves = [];
+validMoves = new Array();
 }
 render();
 }
@@ -713,8 +708,8 @@ const boardEl = document.getElementById('board');
 boardEl.innerHTML = '';
 const allLegal = getLegalMovesForColor(board, turn, castlingRights, enPassantTarget);
 const inCheck = isKingInCheck(board, turn);
-const rowIndices = isFlipped ? [7,6,5,4,3,2,1,0] :;
-const colIndices = isFlipped ? [7,6,5,4,3,2,1,0] :;
+const rowIndices = isFlipped ? [7, 6, 5, 4, 3, 2, 1, 0] :;
+const colIndices = isFlipped ? [7, 6, 5, 4, 3, 2, 1, 0] :;
 rowIndices.forEach((r, visualR) => {
 colIndices.forEach((c, visualC) => {
 const sq = document.createElement('div');
@@ -758,7 +753,6 @@ sq.onclick = () => handleSquareClick(r, c);
 boardEl.appendChild(sq);
 });
 });
-// Update Status
 const statusEl = document.getElementById('status');
 if (allLegal.length === 0) {
 gameOver = true;
@@ -771,7 +765,6 @@ statusEl.textContent = 'Game Over - Stalemate Draw';
 const who = turn === 'w' ? 'Your Turn (White)' : 'Bot Thinking...';
 statusEl.textContent = inCheck ? ${who} - Check! : who;
 }
-// Update History
 const histEl = document.getElementById('move-history');
 histEl.innerHTML = '';
 for (let i = 0; i < moveHistory.length; i += 2) {
@@ -784,7 +777,6 @@ histEl.scrollTop = histEl.scrollHeight;
 }
 function undoMove() {
 if (turn === 'b' || stateStack.length < 2) return;
-// Undo both the bot's move and your last move
 stateStack.pop();
 const prev = stateStack.pop();
 board = prev.board;
@@ -794,7 +786,7 @@ enPassantTarget = prev.enPassantTarget;
 lastMove = prev.lastMove;
 moveHistory = prev.moveHistory;
 selected = null;
-validMoves = [];
+validMoves = new Array();
 gameOver = false;
 render();
 }
@@ -810,7 +802,6 @@ const val = document.getElementById('ai-depth').value;
 const ratings = { '1': '800', '2': '1200', '3': '1600' };
 document.getElementById('bot-rating').textContent = ratings[val];
 }
-initGame();                
-
+initGame();
 
        
