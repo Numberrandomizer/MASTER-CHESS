@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Chess - Chess.com Style</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --bg-main: #302e2b;
+            --bg-sidebar: #262522;
+            --bg-card: #21201d;
+            --board-light: #ebecd0;
+            --board-dark: #739552;
+            --highlight-selected: rgba(255, 255, 51, 0.5);
+            --highlight-last-move: rgba(245, 246, 130, 0.5);
+            --accent-green: #81b64c;
+            --accent-green-hover: #95cc5c;
+            --text-primary: #ffffff;
+            --text-secondary: #bababa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            max-width: 1000px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .board-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .player-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-sidebar);
+            padding: 10px 14px;
+            border-radius: 6px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            background-color: #454340;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: min(85vw, 560px);
+            height: min(85vw, 560px);
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            user-select: none;
+        }
+
+        .square {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .square.light {
+            background-color: var(--board-light);
+            color: var(--board-dark);
+        }
+
+        .square.dark {
+            background-color: var(--board-dark);
+            color: var(--board-light);
+        }
+
+        .square.selected::after,
+        .square.last-move::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-color: var(--highlight-selected);
+            pointer-events: none;
+        }
+
+        .square.last-move::after {
+            background-color: var(--highlight-last-move);
+        }
+
+        .square.in-check {
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.85) 0%, rgba(200, 0, 0, 0.4) 70%, transparent 100%);
+        }
+
+        .legal-dot {
+            width: 28%;
+            height: 28%;
+            background-color: rgba(0, 0, 0, 0.18);
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .legal-capture {
+            position: absolute;
+            width: 84%;
+            height: 84%;
+            border: 5px solid rgba(0, 0, 0, 0.18);
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .coord-rank {
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        .coord-file {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        .piece {
+            width: 85%;
+            height: 85%;
+            z-index: 3;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: transform 0.08s ease;
+        }
+
+        .square:hover .piece {
+            transform: scale(1.04);
+        }
+
+        .sidebar {
+            background-color: var(--bg-sidebar);
+            width: min(85vw, 340px);
+            height: min(85vw, 668px);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            background-color: var(--bg-card);
+            padding: 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            border-bottom: 1px solid #383633;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .status-banner {
+            background-color: #383633;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--accent-green);
+        }
+
+        .move-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 14px;
+        }
+
+        .move-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr;
+            padding: 6px 8px;
+            border-radius: 4px;
+        }
+
+        .move-row:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .move-num {
+            color: var(--text-secondary);
+        }
+
+        .controls {
+            padding: 16px;
+            background-color: var(--bg-card);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s, transform 0.05s;
+            color: white;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-green);
+            box-shadow: 0 4px 0 #5d8734;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-green-hover);
+        }
+
+        .btn-secondary {
+            background-color: #383633;
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #454340;
+            color: white;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-row .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="board-section">
+        <div class="player-bar" id="top-player-bar">
+            <div class="player-info">
+                <div class="avatar">♚</div>
+                <span id="top-player-name">Black</span>
+            </div>
+        </div>
+
+        <div class="chess-board" id="board"></div>
+
+        <div class="player-bar" id="bottom-player-bar">
+            <div class="player-info">
+                <div class="avatar">♔</div>
+                <span id="bottom-player-name">White</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span>♟️</span> Play Chess
+        </div>
+        <div class="status-banner" id="status">White to Move</div>
+        <div class="move-history" id="move-history"></div>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="resetGame()">New Game</button>
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="undoMove()">Undo</button>
+                <button class="btn btn-secondary" onclick="flipBoard()">Flip Board</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const game = new Chess();
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const historyEl = document.getElementById('move-history');
+
+    let selectedSquare = null;
+    let legalMoves = [];
+    let isFlipped = false;
+
+    const pieceImages = {
+        'wP': 'https://wikimedia.org',
+        'wN': 'https://wikimedia.org',
+        'wB': 'https://wikimedia.org',
+        'wR': 'https://wikimedia.org',
+        'wQ': 'https://wikimedia.org',
+        'wK': 'https://wikimedia.org',
+        'bP': 'https://wikimedia.org',
+        'bN': 'https://wikimedia.org',
+        'bB': 'https://wikimedia.org',
+        'bR': 'https://wikimedia.org',
+      'bQ': 'wikimedia.org',
+'bK': 'wikimedia.org'
+};
+const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
+function renderBoard() {
+boardEl.innerHTML = '';
+const boardState = game.board();
+const history = game.history({ verbose: true });
+const lastMove = history.length > 0 ? history[history.length - 1] : null;
+const displayRanks = isFlipped ? [...ranks].reverse() : ranks;
+const displayFiles = isFlipped ? [...files].reverse() : files;
+displayRanks.forEach((rank, rIdx) => {
+displayFiles.forEach((file, fIdx) => {
+const squareName = file + rank;
+const origRankIdx = 8 - parseInt(rank);
+const origFileIdx = files.indexOf(file);
+const piece = boardState[origRankIdx][origFileIdx];
+const squareEl = document.createElement('div');
+const isLight = (origRankIdx + origFileIdx) % 2 === 0;
+squareEl.classList.add('square', isLight ? 'light' : 'dark');
+squareEl.dataset.square = squareName;
+if (selectedSquare === squareName) {
+squareEl.classList.add('selected');
+}
+if (lastMove && (lastMove.from === squareName || lastMove.to === squareName)) {
+squareEl.classList.add('last-move');
+}
+if (piece && piece.type === 'k' && piece.color === game.turn() && game.in_check()) {
+squareEl.classList.add('in-check');
+}
+if (fIdx === 0) {
+const rankLabel = document.createElement('span');
+rankLabel.className = 'coord-rank';
+rankLabel.textContent = rank;
+squareEl.appendChild(rankLabel);
+}
+if (rIdx === 7) {
+const fileLabel = document.createElement('span');
+fileLabel.className = 'coord-file';
+fileLabel.textContent = file;
+squareEl.appendChild(fileLabel);
+}
+if (piece) {
+const pieceEl = document.createElement('div');
+pieceEl.className = 'piece';
+const key = piece.color + piece.type.toUpperCase();
+pieceEl.style.backgroundImage = url('${pieceImages[key]}');
+squareEl.appendChild(pieceEl);
+}
+const targetMove = legalMoves.find(m => m.to === squareName);
+if (targetMove) {
+const indicator = document.createElement('div');
+indicator.className = piece ? 'legal-capture' : 'legal-dot';
+squareEl.appendChild(indicator);
+}
+squareEl.addEventListener('click', () => handleSquareClick(squareName));
+boardEl.appendChild(squareEl);
+});
+});
+updateStatus();
+updateHistory();
+}
+function handleSquareClick(square) {
+if (game.game_over()) return;
+const moveAttempt = legalMoves.find(m => m.to === square);
+if (moveAttempt) {
+game.move({
+from: selectedSquare,
+to: square,
+promotion: 'q'
+});
+selectedSquare = null;
+legalMoves = [];
+renderBoard();
+return;
+}
+const piece = game.get(square);
+if (piece && piece.color === game.turn()) {
+if (selectedSquare === square) {
+selectedSquare = null;
+legalMoves = [];
+} else {
+selectedSquare = square;
+legalMoves = game.moves({ square: square, verbose: true });
+}
+} else {
+selectedSquare = null;
+legalMoves = [];
+}
+renderBoard();
+}
+function updateStatus() {
+let statusText = '';
+const turnColor = game.turn() === 'w' ? 'White' : 'Black';
+if (game.in_checkmate()) {
+const winner = game.turn() === 'w' ? 'Black' : 'White';
+statusText = Checkmate! ${winner} wins;
+} else if (game.in_draw()) {
+statusText = 'Game Over - Draw';
+} else {
+statusText = ${turnColor} to Move;
+if (game.in_check()) {
+statusText += ' (Check!)';
+}
+}
+statusEl.textContent = statusText;
+}
+function updateHistory() {
+const moves = game.history();
+historyEl.innerHTML = '';
+for (let i = 0; i < moves.length; i += 2) {
+const row = document.createElement('div');
+row.className = 'move-row';
+const num = document.createElement('span');
+num.className = 'move-num';
+num.textContent = ${Math.floor(i / 2) + 1}.;
+const whiteMove = document.createElement('span');
+whiteMove.textContent = moves[i] || '';
+const blackMove = document.createElement('span');
+blackMove.textContent = moves[i + 1] || '';
+row.appendChild(num);
+row.appendChild(whiteMove);
+row.appendChild(blackMove);
+historyEl.appendChild(row);
+}
+historyEl.scrollTop = historyEl.scrollHeight;
+}
+function resetGame() {
+game.reset();
+selectedSquare = null;
+legalMoves = [];
+renderBoard();
+}
+function undoMove() {
+game.undo();
+selectedSquare = null;
+legalMoves = [];
+renderBoard();
+}
+function flipBoard() {
+isFlipped = !isFlipped;
+const topName = document.getElementById('top-player-name');
+const bottomName = document.getElementById('bottom-player-name');
+const topAvatar = document.querySelector('#top-player-bar .avatar');
+const bottomAvatar = document.querySelector('#bottom-player-bar .avatar');
+if (isFlipped) {
+topName.textContent = 'White';
+topAvatar.textContent = '♔';
+bottomName.textContent = 'Black';
+bottomAvatar.textContent = '♚';
+} else {
+topName.textContent = 'Black';
+topAvatar.textContent = '♚';
+bottomName.textContent = 'White';
+bottomAvatar.textContent = '♔';
+}
+renderBoard();
+}
+renderBoard();
+
+
+
